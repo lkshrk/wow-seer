@@ -36,7 +36,7 @@ jobs:
           cache: npm
       - name: Install Lua 5.1 (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y lua5.1
+        run: sudo apt-get update && sudo apt-get install -y lua5.1 xvfb xauth libxcb1-dev
       - name: Install LuaJIT (macOS)
         if: runner.os == 'macOS'
         run: brew install luajit
@@ -51,6 +51,9 @@ jobs:
         with:
           luaVersion: "5.1.5"
       - run: npm ci
+      - name: Test X11 capture (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a env SEER_X11_TEST=1 sh -c 'npm run build && cd dist/test && node --test capture-linux.test.js'
       - run: npm test
         env:
           SEER_LUA: ${{ runner.os == 'Linux' && 'lua5.1' || runner.os == 'macOS' && 'luajit' || 'lua' }}

@@ -272,7 +272,10 @@ export function startCapture(state: State, load: () => Promise<Capturer | string
   };
   state.on("received", onReceived);
   void load().then((c) => {
-    if (stopped) return;
+    if (stopped) {
+      if (typeof c !== "string") c.close?.();
+      return;
+    }
     if (typeof c === "string") {
       setCapture(null, `off: ${c}`);
     } else {
@@ -305,6 +308,7 @@ export function startCapture(state: State, load: () => Promise<Capturer | string
     clearInterval(timer);
     clearInterval(reissue);
     state.off("received", onReceived);
+    loaded?.close?.();
   };
 }
 

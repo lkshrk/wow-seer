@@ -17,6 +17,49 @@ function withWowDir<T>(dir: string, fn: () => T): T {
   }
 }
 
+test("WOW_DIR overrides other locations and must contain Interface", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "seer-path-"));
+  try {
+    withWowDir(tmp, () => assert.throws(() => game.wowDir(), /WOW_DIR/));
+    fs.mkdirSync(path.join(tmp, "Interface"));
+    withWowDir(tmp, () => assert.equal(game.wowDir(), tmp));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Linux discovers a game in WINEPREFIX and honors WOW_DIR", { skip: process.platform !== "linux" }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "seer-prefix-"));
+  const oldWow = process.env.WOW_DIR, oldPrefix = process.env.WINEPREFIX;
+  try {
+    const gameDir = path.join(tmp, "drive_c", "Program Files (x86)", "World of Warcraft", "_forever_");
+    fs.mkdirSync(path.join(gameDir, "Interface"), { recursive: true });
+    delete process.env.WOW_DIR;
+    process.env.WINEPREFIX = tmp;
+    assert.equal(game.wowDir(), gameDir);
+    process.env.WOW_DIR = path.join(tmp, "missing");
+    assert.throws(() => game.wowDir(), /WOW_DIR/);
+  } finally {
+    if (oldWow === undefined) delete process.env.WOW_DIR; else process.env.WOW_DIR = oldWow;
+    if (oldPrefix === undefined) delete process.env.WINEPREFIX; else process.env.WINEPREFIX = oldPrefix;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Linux game detection matches the literal executable name", { skip: process.platform !== "linux" }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "seer-pgrep-"));
+  const old = process.env.PATH;
+  try {
+    const pgrep = path.join(tmp, "pgrep");
+    fs.writeFileSync(pgrep, "#!/bin/sh\n[ \"$2\" = '^wow\\.exe$' ]\n", { mode: 0o755 });
+    process.env.PATH = tmp;
+    assert.equal(game.gameRunning(), true);
+  } finally {
+    if (old === undefined) delete process.env.PATH; else process.env.PATH = old;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("luaValue", () => {
   assert.equal(game.luaValue({ t: 5, reqs: [{ kind: "refresh", sections: ["bags"] }] }),
     '{["t"]=5,["reqs"]={{["kind"]="refresh",["sections"]={"bags"}}}}');

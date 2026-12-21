@@ -6,11 +6,16 @@ const FIND_EVERY = 5000;
 
 export interface Capturer {
   grab(): Promise<Raw | null>;
+  close?(): void;
 }
 
 // node-screenshots is optional: without it, or without a window it can read, the addon keeps using Screenshot().
 export async function loadCapturer(): Promise<Capturer | string> {
   if (process.env.WOW_SEER_CAPTURE === "0") return "turned off by WOW_SEER_CAPTURE=0";
+  if (process.platform === "linux") {
+    const { loadLinuxCapturer } = await import("./capture-linux.js");
+    return loadLinuxCapturer();
+  }
   let lib: any;
   try {
     const name = "node-screenshots";

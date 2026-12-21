@@ -42,7 +42,10 @@ function isDir(p: string): boolean {
 
 export function wowDir(): string {
   const env = process.env.WOW_DIR;
-  const candidates = env ? [env] : DEFAULT_DIRS[process.platform] ?? [];
+  const prefix = process.platform === "linux" && process.env.WINEPREFIX
+    ? [path.join(process.env.WINEPREFIX, "drive_c", "Program Files (x86)", "World of Warcraft", "_forever_")]
+    : [];
+  const candidates = env ? [env] : [...prefix, ...(DEFAULT_DIRS[process.platform] ?? [])];
   for (const candidate of candidates) {
     const p = expandUser(candidate);
     if (isDir(path.join(p, "Interface"))) return p;
@@ -63,7 +66,7 @@ export function gameRunning(): boolean {
     const r = spawnSync("tasklist", ["/FI", "IMAGENAME eq wow.exe", "/FO", "CSV", "/NH"], { encoding: "utf8" });
     return !r.error && /"wow\.exe"/i.test(r.stdout);
   }
-  const pattern = process.platform === "darwin" ? "^World of Warcraft$" : "^wow.exe$";
+  const pattern = process.platform === "darwin" ? "^World of Warcraft$" : "^wow\\.exe$";
   const r = spawnSync("pgrep", ["-i", pattern], { stdio: "ignore" });
   return !r.error && r.status === 0;
 }

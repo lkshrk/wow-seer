@@ -39,7 +39,7 @@ Seer has two parts: the addon, and a small program (the MCP server) that your AI
 
 Same steps in a terminal. In the Claude Desktop config use `"command": "npx", "args": ["-y", "wow-seer@latest", "serve"]`.
 
-Set `WOW_DIR` if your `_forever_` folder isn't in a default place. When Seer has to fall back to screenshots it needs them saved as PNG, and asks to switch if they are not (`/seer png` does it too).
+Set `WOW_DIR` if your `_forever_` folder isn't in a default place; an explicit `WOW_DIR` takes precedence even if it is invalid. On Linux, `WINEPREFIX` is also checked for a standard Battle.net installation; for a Steam or custom location, set `WOW_DIR` to the actual `_forever_` folder. On Linux, direct window capture requires an X11 or XWayland game window, access to the same X display (`DISPLAY`), and the system XCB library (`libxcb.so.1`). Wine and Proton normally use XWayland on Wayland desktops. Native Wayland game windows and HDR are not supported by direct capture. If capture is unavailable, Seer falls back to in-game screenshots; these must be saved as PNG, and Seer asks to switch if they are not (`/seer png` does it too). Set `WOW_SEER_CAPTURE=0` to use screenshots only.
 
 ## Tools
 
